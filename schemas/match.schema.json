@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wuchon-adaptive.local/schemas/match.schema.json",
+  "title": "Match",
+  "type": "object",
+  "required": [
+    "match_id",
+    "event_date",
+    "stadium"
+  ],
+  "properties": {
+    "match_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "stadium": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pair_number": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ]
+    },
+    "red_bull": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "blue_bull": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "identity_confidence": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "verification_status": {
+      "enum": [
+        "UNVERIFIED",
+        "VERIFIED",
+        "NEEDS_REVIEW",
+        "REJECTED"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

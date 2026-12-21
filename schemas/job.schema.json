@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wuchon-adaptive.local/schemas/job.schema.json",
+  "title": "Pipeline Job",
+  "type": "object",
+  "required": [
+    "job_id",
+    "status",
+    "current_stage",
+    "created_at"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "match_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "RETRY_WAIT",
+        "COMPLETED",
+        "FAILED",
+        "SKIPPED",
+        "CANCELLED"
+      ]
+    },
+    "current_stage": {
+      "enum": [
+        "DISCOVERED",
+        "VERIFIED",
+        "EXTRACTED",
+        "ANALYZED",
+        "RENDERED",
+        "QA_PASSED",
+        "UPLOADED",
+        "LOGGED"
+      ]
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0
+    },
+    "max_attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 5
+    },
+    "next_retry_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "last_error_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": true
+}
