@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0.0",
+  "record_kind": "SYNTHETIC_EXAMPLE",
+  "run_id": "example-run-not-production-001",
+  "status": "COMPLETED",
+  "created_at": "2026-12-22T00:00:00Z",
+  "updated_at": "2026-12-22T00:30:00Z",
+  "source": {
+    "provider": "user_upload",
+    "file_ref": "synthetic-source-reference",
+    "file_name": "synthetic-match-example.mp4",
+    "mime_type": "video/mp4",
+    "size_bytes": 125000000,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "acquired_at": "2026-12-22T00:01:00Z",
+    "permission_basis": "user_provided",
+    "permission_verified": true,
+    "metadata": {
+      "width": 1920,
+      "height": 1080,
+      "frame_rate": "30/1",
+      "duration_ms": 300000,
+      "rotation_degrees": 0,
+      "video_codec": "h264",
+      "audio_streams": 1
+    }
+  },
+  "match": {
+    "match_id": "synthetic-match-001",
+    "event_date": "2026-12-21",
+    "venue": "สนามตัวอย่างสมมติ",
+    "pair_number": 1,
+    "red_bull": "วัวแดงตัวอย่างสมมติ",
+    "blue_bull": "วัวน้ำเงินตัวอย่างสมมติ",
+    "winner": "UNKNOWN",
+    "verification_status": "NEEDS_REVIEW",
+    "evidence_refs": ["synthetic-banner-frame-01"]
+  },
+  "analysis": {
+    "events": [
+      {
+        "event_id": "evt-001",
+        "event_type": "momentum_change",
+        "start_ms": 82000,
+        "end_ms": 91000,
+        "confidence": 0.82,
+        "importance": 0.7,
+        "observation": "ตัวอย่างสังเคราะห์: มีการเปลี่ยนจังหวะการเคลื่อนที่ให้เห็น",
+        "interpretation": "อาจเป็นจุดเปลี่ยนของการแลกจังหวะ แต่ยังไม่ยืนยันผล",
+        "evidence": [
+          {
+            "kind": "visual",
+            "timestamp_ms": 85000,
+            "description": "หลักฐานภาพสมมติจากเฟรมตัวอย่าง"
+          }
+        ],
+        "notes": "ข้อมูลทั้งหมดในไฟล์นี้เป็นข้อมูลสมมติสำหรับทดสอบ schema เท่านั้น"
+      },
+      {
+        "event_id": "evt-002",
+        "event_type": "decisive_exchange_candidate",
+        "start_ms": 244000,
+        "end_ms": 254000,
+        "confidence": 0.55,
+        "importance": 0.8,
+        "observation": "ตัวอย่างสังเคราะห์: มีช่วงปะทะต่อเนื่อง",
+        "interpretation": "ยังระบุผู้ชนะจากข้อมูลตัวอย่างนี้ไม่ได้",
+        "evidence": [
+          {
+            "kind": "audio",
+            "timestamp_ms": 250000,
+            "description": "ตัวอย่างเสียงสมมติที่ยังต้องตรวจทาน"
+          }
+        ],
+        "notes": null
+      }
+    ],
+    "notes": ["ไม่ใช่ผลจากการวิเคราะห์วิดีโอจริง"]
+  },
+  "selection": {
+    "intervals": [
+      {
+        "interval_id": "seg-001",
+        "start_ms": 78000,
+        "end_ms": 96000,
+        "decision": "SELECTED",
+        "reason": "คงบริบทก่อนและหลังเหตุการณ์ที่มีหลักฐานภาพ",
+        "event_ids": ["evt-001"],
+        "story_order": 1,
+        "role": "momentum context",
+        "confidence": 0.78
+      },
+      {
+        "interval_id": "seg-002",
+        "start_ms": 243000,
+        "end_ms": 258000,
+        "decision": "DEFERRED",
+        "reason": "ความมั่นใจและหลักฐานยืนยันผลยังไม่เพียงพอ",
+        "event_ids": ["evt-002"],
+        "story_order": null,
+        "role": null,
+        "confidence": 0.55
+      },
+      {
+        "interval_id": "seg-003",
+        "start_ms": 150000,
+        "end_ms": 163000,
+        "decision": "REJECTED",
+        "reason": "ตัวอย่างช่วงซ้ำซ้อนกับเหตุการณ์อื่นและไม่เพิ่มข้อมูลใหม่",
+        "event_ids": [],
+        "story_order": null,
+        "role": null,
+        "confidence": 0.9
+      }
+    ]
+  },
+  "narrative": {
+    "sequence": [
+      {
+        "position": 1,
+        "interval_id": "seg-001",
+        "purpose": "แสดงบริบทการเปลี่ยนจังหวะโดยไม่สรุปผลเกินหลักฐาน"
+      }
+    ],
+    "duration_rationale": "ตัวอย่างสังเคราะห์: ความยาวควรตามหลักฐานและเรื่องราว ไม่กำหนดจำนวนบทหรือเวลาไว้ก่อน"
+  },
+  "edits": [
+    {
+      "operation": "vertical_reframe",
+      "tool_status": "PROPOSED",
+      "interval_ids": ["seg-001"],
+      "description": "การจัดกรอบแนวตั้งเป็นตัวอย่าง ยังไม่ได้ render หรือทดสอบ",
+      "audio_actions": ["preserve source audio; review intelligibility"],
+      "settings_summary": "synthetic example only"
+    }
+  ],
+  "qa": {
+    "status": "NOT_RUN",
+    "checks": [
+      {
+        "check": "source timestamp continuity",
+        "status": "NOT_RUN",
+        "evidence": "ไม่มีผลทดสอบจริงในตัวอย่าง",
+        "notes": null
+      },
+      {
+        "check": "audio-video sync",
+        "status": "NOT_RUN",
+        "evidence": "ไม่มีไฟล์วิดีโอจริง",
+        "notes": null
+      }
+    ],
+    "reviewed_at": null
+  },
+  "output": {
+    "file_name": null,
+    "file_ref": null,
+    "mime_type": null,
+    "size_bytes": null,
+    "sha256": null,
+    "duration_ms": null,
+    "width": null,
+    "height": null,
+    "frame_rate": null,
+    "upload_status": "NOT_STARTED",
+    "upload_verified": false,
+    "destination_ref": null
+  },
+  "issues": [
+    {
+      "scope": "RUN_SPECIFIC",
+      "severity": "INFO",
+      "description": "ตัวอย่างนี้เป็นข้อมูลสมมติ ไม่ใช่ข้อผิดพลาดหรือผลจาก production",
+      "evidence": ["record_kind=SYNTHETIC_EXAMPLE"],
+      "suggested_prevention": "ห้ามนำตัวอย่างนี้ไปใช้แทน manifest ของงานจริง"
+    }
+  ],
+  "post_production_review": {
+    "status": "NOT_STARTED",
+    "reviewed_at": null,
+    "reviewed_questions": {
+      "event_coverage": {"status": "NOT_REVIEWED", "finding": "", "evidence_refs": [], "confidence": 0},
+      "missed_events": {"status": "NOT_REVIEWED", "finding": "", "evidence_refs": [], "confidence": 0},
+      "redundancy": {"status": "NOT_REVIEWED", "finding": "", "evidence_refs": [], "confidence": 0},
+      "story_flow": {"status": "NOT_REVIEWED", "finding": "", "evidence_refs": [], "confidence": 0},
+      "duration_fit": {"status": "NOT_REVIEWED", "finding": "", "evidence_refs": [], "confidence": 0},
+      "audio_integrity": {"status": "NOT_REVIEWED", "finding": "", "evidence_refs": [], "confidence": 0},
+      "match_fact_accuracy": {"status": "NOT_REVIEWED", "finding": "", "evidence_refs": [], "confidence": 0},
+      "recurrence_prevention": {"status": "NOT_REVIEWED", "finding": "", "evidence_refs": [], "confidence": 0}
+    }
+  },
+  "recommendations": ["ใช้ข้อมูลจากงานที่ได้รับอนุญาตจริงเมื่อเริ่มระบบบันทึก production"]
+}
