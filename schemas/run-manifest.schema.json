@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wuchon-adaptive.local/schemas/run-manifest.schema.json",
+  "title": "Wuchon Adaptive Production Run Manifest",
+  "description": "One record per video-production attempt. Never include credentials, passwords, access tokens, or secret-bearing URLs.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "record_kind",
+    "run_id",
+    "status",
+    "created_at",
+    "updated_at",
+    "source",
+    "analysis",
+    "selection",
+    "narrative",
+    "edits",
+    "qa",
+    "output",
+    "issues",
+    "post_production_review",
+    "recommendations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "record_kind": {"enum": ["PRODUCTION", "SYNTHETIC_EXAMPLE"]},
+    "run_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["PLANNED", "IN_PROGRESS", "COMPLETED", "FAILED", "NEEDS_REVIEW"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "source": {
+      "type": "object",
+      "required": ["provider", "file_ref", "file_name", "permission_basis", "permission_verified", "metadata"],
+      "properties": {
+        "provider": {"enum": ["google_drive", "user_upload", "other", "unknown"]},
+        "file_ref": {"type": ["string", "null"], "description": "Non-secret file identifier or approved internal reference; never a credential-bearing URL."},
+        "file_name": {"type": "string", "minLength": 1},
+        "mime_type": {"type": ["string", "null"]},
+        "size_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+        "acquired_at": {"type": ["string", "null"], "format": "date-time"},
+        "permission_basis": {"enum": ["user_provided", "authorized_connector", "other_authorized", "unknown"]},
+        "permission_verified": {"type": "boolean"},
+        "metadata": {
+          "type": "object",
+          "required": ["width", "height", "frame_rate", "duration_ms", "audio_streams"],
+          "properties": {
+            "width": {"type": ["integer", "null"], "minimum": 1},
+            "height": {"type": ["integer", "null"], "minimum": 1},
+            "frame_rate": {"type": ["string", "null"], "pattern": "^[0-9]+(/[0-9]+)?$"},
+            "duration_ms": {"type": ["integer", "null"], "minimum": 0},
+            "rotation_degrees": {"type": ["integer", "null"]},
+            "video_codec": {"type": ["string", "null"]},
+            "audio_streams": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "match": {
+      "type": ["object", "null"],
+      "properties": {
+        "match_id": {"type": ["string", "null"]},
+        "event_date": {"type": ["string", "null"], "format": "date"},
+        "venue": {"type": ["string", "null"]},
+        "pair_number": {"type": ["string", "integer", "null"]},
+        "red_bull": {"type": ["string", "null"]},
+        "blue_bull": {"type": ["string", "null"]},
+        "winner": {"enum": ["RED", "BLUE", "DRAW", "UNKNOWN", null]},
+        "verification_status": {"enum": ["UNVERIFIED", "VERIFIED", "NEEDS_REVIEW"]},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "analysis": {
+      "type": "object",
+      "required": ["events", "notes"],
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["event_id", "event_type", "start_ms", "end_ms", "confidence", "importance", "observation", "interpretation", "evidence"],
+            "properties": {
+              "event_id": {"type": "string", "minLength": 1},
+              "event_type": {"type": "string", "minLength": 1},
+              "start_ms": {"type": "integer", "minimum": 0},
+              "end_ms": {"type": "integer", "minimum": 0},
+              "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+              "importance": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+              "observation": {"type": "string"},
+              "interpretation": {"type": "string"},
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["kind", "description"],
+                  "properties": {
+                    "kind": {"enum": ["visual", "audio", "banner", "metadata", "user_confirmation", "other"]},
+                    "timestamp_ms": {"type": ["integer", "null"], "minimum": 0},
+                    "description": {"type": "string", "minLength": 1}
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "notes": {"type": ["string", "null"]}
+            },
+            "additionalProperties": false
+          }
+        },
+        "notes": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "selection": {
+      "type": "object",
+      "required": ["intervals"],
+      "properties": {
+        "intervals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["interval_id", "start_ms", "end_ms", "decision", "reason", "event_ids", "story_order", "role", "confidence"],
+            "properties": {
+              "interval_id": {"type": "string", "minLength": 1},
+              "start_ms": {"type": "integer", "minimum": 0},
+              "end_ms": {"type": "integer", "minimum": 0},
+              "decision": {"enum": ["SELECTED", "REJECTED", "DEFERRED"]},
+              "reason": {"type": "string", "minLength": 1},
+              "event_ids": {"type": "array", "items": {"type": "string"}},
+              "story_order": {"type": ["integer", "null"], "minimum": 1},
+              "role": {"type": ["string", "null"]},
+              "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "narrative": {
+      "type": "object",
+      "required": ["sequence", "duration_rationale"],
+      "properties": {
+        "sequence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["position", "interval_id", "purpose"],
+            "properties": {
+              "position": {"type": "integer", "minimum": 1},
+              "interval_id": {"type": "string"},
+              "purpose": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          }
+        },
+        "duration_rationale": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["operation", "tool_status", "interval_ids", "description"],
+        "properties": {
+          "operation": {"type": "string", "minLength": 1},
+          "tool_status": {"enum": ["IMPLEMENTED", "TESTED", "PROPOSED", "NOT_AVAILABLE", "NOT_VERIFIED"]},
+          "interval_ids": {"type": "array", "items": {"type": "string"}},
+          "description": {"type": "string"},
+          "audio_actions": {"type": "array", "items": {"type": "string"}},
+          "settings_summary": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "qa": {
+      "type": "object",
+      "required": ["status", "checks"],
+      "properties": {
+        "status": {"enum": ["NOT_RUN", "PASS", "FAIL", "NEEDS_REVIEW"]},
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["check", "status", "evidence"],
+            "properties": {
+              "check": {"type": "string", "minLength": 1},
+              "status": {"enum": ["PASS", "FAIL", "NEEDS_REVIEW", "NOT_APPLICABLE", "NOT_RUN"]},
+              "evidence": {"type": "string"},
+              "notes": {"type": ["string", "null"]}
+            },
+            "additionalProperties": false
+          }
+        },
+        "reviewed_at": {"type": ["string", "null"], "format": "date-time"}
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "required": ["file_name", "upload_status"],
+      "properties": {
+        "file_name": {"type": ["string", "null"]},
+        "file_ref": {"type": ["string", "null"]},
+        "mime_type": {"type": ["string", "null"]},
+        "size_bytes": {"type": ["integer", "null"], "minimum": 0},
+        "sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"},
+        "duration_ms": {"type": ["integer", "null"], "minimum": 0},
+        "width": {"type": ["integer", "null"], "minimum": 1},
+        "height": {"type": ["integer", "null"], "minimum": 1},
+        "frame_rate": {"type": ["string", "null"], "pattern": "^[0-9]+(/[0-9]+)?$"},
+        "upload_status": {"enum": ["NOT_STARTED", "PENDING", "UPLOADED", "FAILED", "UNVERIFIED"]},
+        "upload_verified": {"type": "boolean"},
+        "destination_ref": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scope", "severity", "description", "evidence"],
+        "properties": {
+          "scope": {"enum": ["RUN_SPECIFIC", "REPEATED_CANDIDATE"]},
+          "severity": {"enum": ["INFO", "LOW", "MEDIUM", "HIGH"]},
+          "description": {"type": "string", "minLength": 1},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "suggested_prevention": {"type": ["string", "null"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "post_production_review": {
+      "type": "object",
+      "required": ["status", "reviewed_questions"],
+      "properties": {
+        "status": {"enum": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED"]},
+        "reviewed_at": {"type": ["string", "null"], "format": "date-time"},
+        "reviewed_questions": {
+          "type": "object",
+          "required": ["event_coverage", "missed_events", "redundancy", "story_flow", "duration_fit", "audio_integrity", "match_fact_accuracy", "recurrence_prevention"],
+          "properties": {
+            "event_coverage": {"$ref": "#/$defs/review_answer"},
+            "missed_events": {"$ref": "#/$defs/review_answer"},
+            "redundancy": {"$ref": "#/$defs/review_answer"},
+            "story_flow": {"$ref": "#/$defs/review_answer"},
+            "duration_fit": {"$ref": "#/$defs/review_answer"},
+            "audio_integrity": {"$ref": "#/$defs/review_answer"},
+            "match_fact_accuracy": {"$ref": "#/$defs/review_answer"},
+            "recurrence_prevention": {"$ref": "#/$defs/review_answer"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "recommendations": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "review_answer": {
+      "type": "object",
+      "required": ["status", "finding", "evidence_refs", "confidence"],
+      "properties": {
+        "status": {"enum": ["ANSWERED", "NEEDS_REVIEW", "NOT_APPLICABLE", "NOT_REVIEWED"]},
+        "finding": {"type": "string"},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
